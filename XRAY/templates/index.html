@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OsteoScan — X-Ray Fracture Detection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #f0f7ff;
+    --bg-secondary: #e8f3fc;
+    --bg-card: #ffffff;
+    --bg-panel: #f5fbff;
+    --blue-light: #dbeeff;
+    --blue-mid: #a8d4f5;
+    --blue-main: #2a7ec8;
+    --blue-dark: #1a5a96;
+    --blue-deep: #0d3d6e;
+    --accent-teal: #18b0a0;
+    --accent-coral: #e8503a;
+    --accent-green: #27a56e;
+    --text-primary: #0d2f54;
+    --text-secondary: #3d6080;
+    --text-muted: #7ba3c4;
+    --border-light: #c8e0f5;
+    --border-mid: #a0c8e8;
+    --shadow-soft: 0 4px 24px rgba(42, 126, 200, 0.08);
+    --shadow-card: 0 2px 16px rgba(13, 47, 84, 0.1);
+    --shadow-hover: 0 8px 32px rgba(42, 126, 200, 0.18);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 20% 10%, rgba(168, 212, 245, 0.35) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 90%, rgba(219, 238, 255, 0.5) 0%, transparent 50%);
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-light);
+    padding: 0 2.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--blue-main), var(--blue-dark));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 12px rgba(42, 126, 200, 0.3);
+  }
+  .logo-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    color: var(--blue-deep);
+    letter-spacing: -0.02em;
+  }
+  .logo-text span { color: var(--blue-main); }
+  .header-badge {
+    background: var(--blue-light);
+    color: var(--blue-dark);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 1px solid var(--border-light);
+  }
+  .nav-links {
+    display: flex;
+    gap: 1.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: var(--transition);
+    cursor: pointer;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--blue-main); }
+
+  /* ── LAYOUT ── */
+  .main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── HERO SECTION ── */
+  .hero {
+    text-align: center;
+    padding: 3rem 0 2rem;
+    animation: fadeUp 0.6s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--blue-light);
+    color: var(--blue-dark);
+    border: 1px solid var(--border-mid);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .hero-eyebrow::before { content: '●'; color: var(--accent-teal); font-size: 0.6rem; }
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.2rem, 4vw, 3.2rem);
+    color: var(--blue-deep);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    margin-bottom: 1rem;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--blue-main);
+  }
+  .hero-sub {
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    max-width: 560px;
+    margin: 0 auto 2.5rem;
+    font-weight: 300;
+  }
+
+  /* ── UPLOAD ZONE ── */
+  .upload-card {
+    background: var(--bg-card);
+    border: 2px dashed var(--border-mid);
+    border-radius: var(--radius);
+    padding: 3rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: var(--shadow-soft);
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .upload-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(42,126,200,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .upload-card:hover, .upload-card.drag-over {
+    border-color: var(--blue-main);
+    background: var(--bg-panel);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+  }
+  .upload-icon {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    display: block;
+    filter: drop-shadow(0 4px 12px rgba(42,126,200,0.2));
+  }
+  .upload-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+  .upload-sub {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+  }
+  .upload-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--blue-main), var(--blue-dark));
+    color: white;
+    padding: 0.75rem 2rem;
+    border-radius: 50px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    border: none;
+    box-shadow: 0 4px 16px rgba(42,126,200,0.35);
+  }
+  .upload-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(42,126,200,0.45);
+  }
+  #fileInput { display: none; }
+
+  /* ── PIPELINE STEPS ── */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+    padding: 2rem 0 1rem;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+  .pipeline-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 0.75rem 1.2rem;
+    position: relative;
+  }
+  .step-num {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--blue-light);
+    border: 2px solid var(--border-mid);
+    color: var(--blue-dark);
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--transition);
+  }
+  .pipeline-step.active .step-num {
+    background: var(--blue-main);
+    border-color: var(--blue-main);
+    color: white;
+    box-shadow: 0 0 0 4px rgba(42,126,200,0.2);
+  }
+  .pipeline-step.done .step-num {
+    background: var(--accent-green);
+    border-color: var(--accent-green);
+    color: white;
+  }
+  .step-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: center;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .step-arrow {
+    font-size: 1rem;
+    color: var(--border-mid);
+    padding: 0 4px;
+    margin-top: -20px;
+  }
+
+  /* ── RESULTS SECTION ── */
+  .results-section {
+    display: none;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  /* Detection result banner */
+  .result-banner {
+    border-radius: var(--radius);
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-card);
+  }
+  .result-banner.detected {
+    background: linear-gradient(135deg, #fff0ee, #ffe8e5);
+    border: 1.5px solid #f0c0b8;
+  }
+  .result-banner.no-fracture {
+    background: linear-gradient(135deg, #edfbf5, #e4f8ee);
+    border: 1.5px solid #b0e4ca;
+  }
+  .banner-left {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+  }
+  .banner-icon {
+    font-size: 2.8rem;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));
+  }
+  .banner-label {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.8rem;
+    letter-spacing: -0.02em;
+  }
+  .banner-label.detected { color: var(--accent-coral); }
+  .banner-label.no-fracture { color: var(--accent-green); }
+  .banner-sub {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+  .confidence-ring-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .confidence-ring {
+    position: relative;
+    width: 90px; height: 90px;
+  }
+  .confidence-ring svg { transform: rotate(-90deg); }
+  .confidence-ring-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .confidence-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+  }
+  .confidence-sub { font-size: 0.6rem; color: var(--text-muted); font-weight: 600; letter-spacing: 0.05em; }
+
+  /* severity badge */
+  .severity-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+  .severity-badge.high { background: #ffe0dc; color: #c0351a; border: 1px solid #f0b0a8; }
+  .severity-badge.moderate { background: #fff3dc; color: #a06010; border: 1px solid #f0d090; }
+  .severity-badge.low { background: #e8f8ef; color: #1a8048; border: 1px solid #a8dfc0; }
+  .severity-badge.na { background: #e8f8ef; color: #1a8048; border: 1px solid #a8dfc0; }
+
+  /* Images grid */
+  .images-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 1.5rem;
+  }
+  .img-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    border: 1px solid var(--border-light);
+    transition: var(--transition);
+  }
+  .img-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+  }
+  .img-card-header {
+    padding: 0.6rem 1rem;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .img-card-icon { font-size: 1rem; }
+  .img-card-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .img-card img {
+    width: 100%;
+    display: block;
+    max-height: 220px;
+    object-fit: contain;
+    background: #0a1520;
+  }
+
+  /* Detection overlay card — featured */
+  .img-card.featured {
+    border: 2px solid var(--blue-main);
+  }
+  .img-card.featured .img-card-header {
+    background: linear-gradient(90deg, var(--blue-light), var(--bg-panel));
+  }
+
+  /* Analytics row */
+  .analytics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 700px) {
+    .analytics-grid { grid-template-columns: 1fr; }
+    .images-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .analytics-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-sm);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-card);
+    border: 1px solid var(--border-light);
+  }
+  .analytics-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .analytics-title::before {
+    content: '';
+    display: block;
+    width: 3px; height: 14px;
+    background: var(--blue-main);
+    border-radius: 2px;
+  }
+
+  .metric-list { display: flex; flex-direction: column; gap: 0.8rem; }
+  .metric-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  .metric-name {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .metric-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: var(--bg-panel);
+    padding: 3px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-light);
+  }
+  .metric-bar-wrap {
+    flex: 1;
+    height: 5px;
+    background: var(--blue-light);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .metric-bar {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--blue-mid), var(--blue-main));
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1) 0.3s;
+  }
+
+  /* Reasons list */
+  .reasons-list { display: flex; flex-direction: column; gap: 0.6rem; }
+  .reason-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+  .reason-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--blue-main);
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .reason-dot.warning { background: var(--accent-coral); }
+  .reason-dot.ok { background: var(--accent-green); }
+
+  /* ── LOADING STATE ── */
+  .loading-overlay {
+    display: none;
+    text-align: center;
+    padding: 3rem 2rem;
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+    margin: 1.5rem 0;
+  }
+  .loading-overlay.visible { display: block; }
+  .loader {
+    display: inline-flex;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .loader-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--blue-mid);
+    animation: bounce 1.2s ease-in-out infinite;
+  }
+  .loader-dot:nth-child(2) { animation-delay: 0.15s; background: var(--blue-main); }
+  .loader-dot:nth-child(3) { animation-delay: 0.3s; background: var(--blue-dark); }
+  @keyframes bounce {
+    0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
+    40% { transform: scale(1.1); opacity: 1; }
+  }
+  .loading-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+  .loading-stage {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Pipeline progress */
+  .pipeline-progress {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: center;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .prog-chip {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border: 1px solid transparent;
+    transition: var(--transition);
+  }
+  .prog-chip.pending { background: var(--blue-light); color: var(--text-muted); border-color: var(--border-light); }
+  .prog-chip.active { background: var(--blue-main); color: white; box-shadow: 0 0 0 3px rgba(42,126,200,0.2); }
+  .prog-chip.done { background: var(--accent-green); color: white; }
+
+  /* ── HISTORY PAGE ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.8rem;
+    color: var(--blue-deep);
+  }
+  .btn-clear {
+    background: transparent;
+    border: 1.5px solid var(--border-mid);
+    color: var(--text-muted);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .btn-clear:hover { border-color: var(--accent-coral); color: var(--accent-coral); }
+
+  .history-list { display: flex; flex-direction: column; gap: 0.75rem; }
+  .history-item {
+    background: var(--bg-card);
+    border-radius: var(--radius-sm);
+    padding: 1.1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    box-shadow: var(--shadow-soft);
+    border: 1px solid var(--border-light);
+    transition: var(--transition);
+    animation: fadeUp 0.4s ease both;
+  }
+  .history-item:hover { box-shadow: var(--shadow-hover); transform: translateX(3px); }
+  .history-left { display: flex; align-items: center; gap: 12px; }
+  .history-icon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+  }
+  .history-icon.fracture { background: #ffe8e5; }
+  .history-icon.normal { background: #e8f8ef; }
+  .history-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+  }
+  .history-time {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 2px;
+  }
+  .history-right { display: flex; align-items: center; gap: 12px; }
+  .history-conf {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    background: var(--bg-panel);
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-light);
+  }
+  .status-pill {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .status-pill.detected { background: #ffe8e5; color: var(--accent-coral); border: 1px solid #f0c0b8; }
+  .status-pill.normal { background: #e8f8ef; color: var(--accent-green); border: 1px solid #b0e4ca; }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text-muted);
+  }
+  .empty-icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
+  .empty-text { font-size: 1rem; }
+
+  /* ── ABOUT PAGE ── */
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  .about-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-sm);
+    padding: 2rem;
+    border: 1px solid var(--border-light);
+    box-shadow: var(--shadow-soft);
+  }
+  .about-card-icon { font-size: 2rem; margin-bottom: 1rem; display: block; }
+  .about-card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    margin-bottom: 0.75rem;
+    color: var(--blue-deep);
+  }
+  .about-card p { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.7; }
+
+  /* ── MISC ── */
+  .new-analysis-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1.5px solid var(--blue-main);
+    color: var(--blue-main);
+    padding: 0.6rem 1.5rem;
+    border-radius: 50px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-bottom: 1.5rem;
+  }
+  .new-analysis-btn:hover {
+    background: var(--blue-main);
+    color: white;
+  }
+
+  .disclaimer {
+    background: var(--blue-light);
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.5rem;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 1.5rem;
+  }
+  .disclaimer::before { content: '⚠️'; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">🦴</div>
+      <span class="logo-text">Osteo<span>Scan</span></span>
+      <span class="header-badge">Educational Prototype</span>
+    </div>
+    <nav>
+      <ul class="nav-links">
+        <li><a class="active" onclick="showPage('analyze')">Analyze</a></li>
+        <li><a onclick="showPage('history')">History</a></li>
+        <li><a onclick="showPage('about')">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- ═══════════════ ANALYZE PAGE ═══════════════ -->
+  <div class="page active" id="page-analyze">
+
+    <div class="hero">
+      <div class="hero-eyebrow">Digital Image Processing</div>
+      <h1>X-Ray <em>Fracture</em><br>Detection System</h1>
+      <p class="hero-sub">Upload an X-ray image and our processing pipeline automatically analyzes bone structure for signs of fractures using edge detection and morphological analysis.</p>
+    </div>
+
+    <!-- Upload zone -->
+    <div class="upload-card" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+      <input type="file" id="fileInput" accept=".jpg,.jpeg,.png" onchange="handleFileSelect(event)">
+      <span class="upload-icon">📡</span>
+      <div class="upload-title">Drop your X-ray here</div>
+      <div class="upload-sub">JPG or PNG • Up to 20MB • Bone X-rays work best</div>
+      <button class="upload-btn" onclick="event.stopPropagation();" onmousedown="document.getElementById('fileInput').click()">
+        ⬆ Choose X-ray Image
+      </button>
+    </div>
+
+    <!-- Pipeline visualization -->
+    <div class="pipeline" id="pipeline">
+      <div class="pipeline-step" id="step-1"><div class="step-num">1</div><div class="step-label">Acquire</div></div>
+      <div class="step-arrow">›</div>
+      <div class="pipeline-step" id="step-2"><div class="step-num">2</div><div class="step-label">Grayscale</div></div>
+      <div class="step-arrow">›</div>
+      <div class="pipeline-step" id="step-3"><div class="step-num">3</div><div class="step-label">Enhance</div></div>
+      <div class="step-arrow">›</div>
+      <div class="pipeline-step" id="step-4"><div class="step-num">4</div><div class="step-label">Blur</div></div>
+      <div class="step-arrow">›</div>
+      <div class="pipeline-step" id="step-5"><div class="step-num">5</div><div class="step-label">Canny</div></div>
+      <div class="step-arrow">›</div>
+      <div class="pipeline-step" id="step-6"><div class="step-num">6</div><div class="step-label">Morphology</div></div>
+      <div class="step-arrow">›</div>
+      <div class="pipeline-step" id="step-7"><div class="step-num">7</div><div class="step-label">Classify</div></div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="loader">
+        <div class="loader-dot"></div>
+        <div class="loader-dot"></div>
+        <div class="loader-dot"></div>
+      </div>
+      <div class="loading-text">Processing X-ray Image</div>
+      <div class="loading-stage" id="loadingStage">Initializing pipeline…</div>
+      <div class="pipeline-progress" id="pipelineProgress">
+        <span class="prog-chip pending" id="prog-1">Grayscale</span>
+        <span class="prog-chip pending" id="prog-2">CLAHE</span>
+        <span class="prog-chip pending" id="prog-3">Blur</span>
+        <span class="prog-chip pending" id="prog-4">Canny</span>
+        <span class="prog-chip pending" id="prog-5">Morphology</span>
+        <span class="prog-chip pending" id="prog-6">Features</span>
+        <span class="prog-chip pending" id="prog-7">Classify</span>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="results-section" id="resultsSection">
+
+      <button class="new-analysis-btn" onclick="resetAnalysis()">← New Analysis</button>
+
+      <!-- Banner -->
+      <div class="result-banner" id="resultBanner">
+        <div class="banner-left">
+          <div class="banner-icon" id="bannerIcon"></div>
+          <div>
+            <div class="banner-label" id="bannerLabel"></div>
+            <div class="banner-sub" id="bannerSub"></div>
+            <div class="severity-badge" id="severityBadge"></div>
+          </div>
+        </div>
+        <div class="confidence-ring-wrap">
+          <div class="confidence-ring">
+            <svg width="90" height="90" viewBox="0 0 90 90">
+              <circle cx="45" cy="45" r="38" fill="none" stroke="#dbeeff" stroke-width="7"/>
+              <circle cx="45" cy="45" r="38" fill="none" stroke-width="7"
+                id="confArc" stroke-linecap="round"
+                stroke-dasharray="238.76"
+                stroke-dashoffset="238.76"
+                style="transition: stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1) 0.3s"/>
+            </svg>
+            <div class="confidence-ring-label">
+              <span class="confidence-pct" id="confPct">0%</span>
+              <span class="confidence-sub">CONF</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Images grid -->
+      <div class="images-grid" id="imagesGrid">
+        <!-- populated by JS -->
+      </div>
+
+      <!-- Analytics -->
+      <div class="analytics-grid">
+        <div class="analytics-card">
+          <div class="analytics-title">Feature Metrics</div>
+          <div class="metric-list" id="metricsPanel"></div>
+        </div>
+        <div class="analytics-card">
+          <div class="analytics-title">Detection Findings</div>
+          <div class="reasons-list" id="reasonsList"></div>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        This is an educational prototype using classical digital image processing (OpenCV). It is <strong>not a medical device</strong> and should not be used for clinical diagnosis. Always consult a qualified radiologist for professional assessment.
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════ HISTORY PAGE ═══════════════ -->
+  <div class="page" id="page-history">
+    <div style="padding-top:2rem">
+      <div class="section-header">
+        <div class="section-title">Analysis History</div>
+        <button class="btn-clear" onclick="clearHistory()">Clear History</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="empty-state">
+          <span class="empty-icon">📋</span>
+          <div class="empty-text">No analyses yet. Upload an X-ray to get started.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ ABOUT PAGE ═══════════════ -->
+  <div class="page" id="page-about">
+    <div style="padding-top:2rem">
+      <div class="section-title">About OsteoScan</div>
+      <p style="color:var(--text-secondary);margin-top:1rem;line-height:1.7;max-width:700px">
+        OsteoScan is an educational prototype demonstrating how classical digital image processing techniques can be applied to detect potential bone fractures in X-ray images. It uses OpenCV's image processing pipeline running on a Flask backend.
+      </p>
+      <div class="about-grid">
+        <div class="about-card">
+          <span class="about-card-icon">🔬</span>
+          <h3>Image Processing Pipeline</h3>
+          <p>Applies a 7-step processing chain: grayscale conversion → CLAHE enhancement → Gaussian blur → Canny edge detection → morphological operations → feature extraction → rule-based classification.</p>
+        </div>
+        <div class="about-card">
+          <span class="about-card-icon">📐</span>
+          <h3>Feature Extraction</h3>
+          <p>Analyzes edge density, gradient discontinuities, elongated contour shapes, Hough line patterns, and bone intensity variation to build a profile of the image's structural irregularities.</p>
+        </div>
+        <div class="about-card">
+          <span class="about-card-icon">⚖️</span>
+          <h3>Rule-Based Classification</h3>
+          <p>A weighted scoring system evaluates each feature against thresholds derived from fracture characteristics. Confidence is computed as a normalized score across all rules.</p>
+        </div>
+        <div class="about-card">
+          <span class="about-card-icon">⚠️</span>
+          <h3>Limitations & Disclaimer</h3>
+          <p>This is purely educational. Classical image processing cannot replace a trained radiologist. Accuracy depends on image quality, positioning, and bone type. <strong>Do not use for medical decisions.</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const API = window.location.origin + '/api';
+let history = [];
+
+// ── PAGE NAVIGATION ──
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'history') renderHistory();
+}
+
+// ── DRAG & DROP ──
+const uploadZone = document.getElementById('uploadZone');
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('drag-over');
+  const files = e.dataTransfer.files;
+  if (files.length > 0) processFile(files[0]);
+});
+
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) processFile(file);
+}
+
+// ── PROCESSING PIPELINE ──
+const STAGES = [
+  { id: 'prog-1', label: '▸ Converting to grayscale…' },
+  { id: 'prog-2', label: '▸ Applying CLAHE enhancement…' },
+  { id: 'prog-3', label: '▸ Gaussian blur (noise reduction)…' },
+  { id: 'prog-4', label: '▸ Canny edge detection…' },
+  { id: 'prog-5', label: '▸ Morphological filtering…' },
+  { id: 'prog-6', label: '▸ Extracting features…' },
+  { id: 'prog-7', label: '▸ Classifying fracture patterns…' }
+];
+
+async function processFile(file) {
+  if (!file.type.match('image/(jpeg|png)')) {
+    alert('Please upload a JPG or PNG image.');
+    return;
+  }
+
+  // Reset pipeline steps
+  document.querySelectorAll('.pipeline-step').forEach(s => {
+    s.classList.remove('active', 'done');
+  });
+  document.querySelectorAll('.prog-chip').forEach(c => {
+    c.className = 'prog-chip pending';
+  });
+
+  // Show loading, hide results
+  document.getElementById('loadingOverlay').classList.add('visible');
+  document.getElementById('resultsSection').style.display = 'none';
+  document.getElementById('uploadZone').style.display = 'none';
+
+  // Animate pipeline steps while uploading
+  let stageIdx = 0;
+  const stageInterval = setInterval(() => {
+    if (stageIdx > 0 && stageIdx <= STAGES.length) {
+      document.getElementById(STAGES[stageIdx-1].id).className = 'prog-chip done';
+      document.getElementById('step-' + stageIdx).classList.remove('active');
+      document.getElementById('step-' + stageIdx).classList.add('done');
+    }
+    if (stageIdx < STAGES.length) {
+      document.getElementById('loadingStage').textContent = STAGES[stageIdx].label;
+      document.getElementById(STAGES[stageIdx].id).className = 'prog-chip active';
+      document.getElementById('step-' + (stageIdx+1)).classList.add('active');
+      stageIdx++;
+    }
+  }, 500);
+
+  try {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const resp = await fetch(`${API}/analyze`, { method: 'POST', body: formData });
+    const data = await resp.json();
+
+    clearInterval(stageInterval);
+    // Complete all steps
+    STAGES.forEach(s => document.getElementById(s.id).className = 'prog-chip done');
+    document.querySelectorAll('.pipeline-step').forEach(s => {
+      s.classList.remove('active');
+      s.classList.add('done');
+    });
+
+    await new Promise(r => setTimeout(r, 400));
+
+    document.getElementById('loadingOverlay').classList.remove('visible');
+
+    if (data.error) {
+      alert('Error: ' + data.error);
+      resetAnalysis();
+      return;
+    }
+
+    displayResults(data);
+    if (data.history_entry) {
+      history.unshift(data.history_entry);
+    }
+
+  } catch (err) {
+    clearInterval(stageInterval);
+    document.getElementById('loadingOverlay').classList.remove('visible');
+    alert('Connection error. Make sure the Flask server is running on port 5050.\n\n' + err.message);
+    resetAnalysis();
+  }
+}
+
+// ── DISPLAY RESULTS ──
+function displayResults(data) {
+  const r = data.result;
+  const imgs = data.images;
+  const feats = data.features;
+
+  const section = document.getElementById('resultsSection');
+  section.style.display = 'block';
+
+  // Banner
+  const banner = document.getElementById('resultBanner');
+  banner.className = 'result-banner ' + (r.detected ? 'detected' : 'no-fracture');
+  document.getElementById('bannerIcon').textContent = r.detected ? '🦴' : '✅';
+  const bannerLabel = document.getElementById('bannerLabel');
+  bannerLabel.textContent = r.label;
+  bannerLabel.className = 'banner-label ' + (r.detected ? 'detected' : 'no-fracture');
+  document.getElementById('bannerSub').textContent = r.detected
+    ? 'Irregular bone structures detected in analysis'
+    : 'Bone structure appears within normal parameters';
+
+  const sevBadge = document.getElementById('severityBadge');
+  const sevClass = r.severity === 'High Risk' ? 'high' : r.severity === 'Moderate Risk' ? 'moderate' : r.severity === 'Low Risk' ? 'low' : 'na';
+  sevBadge.className = 'severity-badge ' + sevClass;
+  sevBadge.textContent = r.severity === 'N/A' ? '✓ No Fracture' : '⚠ ' + r.severity;
+
+  // Confidence ring
+  const arc = document.getElementById('confArc');
+  const circumference = 238.76;
+  const offset = circumference - (r.confidence / 100) * circumference;
+  arc.style.strokeDashoffset = offset;
+  arc.style.stroke = r.detected ? '#e8503a' : '#27a56e';
+
+  // Animated counter
+  let count = 0;
+  const target = r.confidence;
+  const step = target / 40;
+  const counter = setInterval(() => {
+    count = Math.min(count + step, target);
+    document.getElementById('confPct').textContent = Math.round(count) + '%';
+    if (count >= target) clearInterval(counter);
+  }, 30);
+
+  // Images
+  const imgDefs = [
+    { key: 'original', label: 'Original X-ray', icon: '📷', featured: false },
+    { key: 'grayscale', label: 'Grayscale', icon: '⬛', featured: false },
+    { key: 'enhanced', label: 'CLAHE Enhanced', icon: '✨', featured: false },
+    { key: 'blurred', label: 'Gaussian Blur', icon: '🌫', featured: false },
+    { key: 'edges', label: 'Canny Edges', icon: '📐', featured: false },
+    { key: 'morphological', label: 'Morphological', icon: '🔬', featured: false },
+    { key: 'detection', label: 'Detection Overlay', icon: '🎯', featured: true },
+  ];
+
+  const grid = document.getElementById('imagesGrid');
+  grid.innerHTML = imgDefs.map(def => `
+    <div class="img-card ${def.featured ? 'featured' : ''}">
+      <div class="img-card-header">
+        <span class="img-card-icon">${def.icon}</span>
+        <span class="img-card-title">${def.label}</span>
+      </div>
+      <img src="data:image/png;base64,${imgs[def.key]}" alt="${def.label}" loading="lazy"/>
+    </div>
+  `).join('');
+
+  // Metrics
+  const metricDefs = [
+    { label: 'Edge Density', key: 'edge_density', unit: '%', max: 20 },
+    { label: 'Crack-like Structures', key: 'long_thin_count', unit: '', max: 10 },
+    { label: 'Lines Detected', key: 'line_count', unit: '', max: 30 },
+    { label: 'Oblique Lines', key: 'oblique_lines', unit: '', max: 20 },
+    { label: 'Gradient CV', key: 'gradient_cv', unit: '', max: 5 },
+    { label: 'Intensity Std', key: 'bone_intensity_std', unit: '', max: 100 },
+  ];
+
+  document.getElementById('metricsPanel').innerHTML = metricDefs.map(m => {
+    const val = feats[m.key] ?? 0;
+    const pct = Math.min((val / m.max) * 100, 100);
+    return `
+      <div class="metric-row">
+        <span class="metric-name">${m.label}</span>
+        <div class="metric-bar-wrap"><div class="metric-bar" style="width:0%" data-width="${pct}%"></div></div>
+        <span class="metric-val">${val}${m.unit}</span>
+      </div>
+    `;
+  }).join('');
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.metric-bar').forEach(b => {
+      b.style.width = b.dataset.width;
+    });
+  }, 100);
+
+  // Reasons
+  document.getElementById('reasonsList').innerHTML = r.reasons.map((reason, i) => `
+    <div class="reason-item">
+      <div class="reason-dot ${r.detected ? 'warning' : 'ok'}"></div>
+      <span>${reason}</span>
+    </div>
+  `).join('');
+}
+
+function resetAnalysis() {
+  document.getElementById('resultsSection').style.display = 'none';
+  document.getElementById('uploadZone').style.display = '';
+  document.getElementById('fileInput').value = '';
+  document.querySelectorAll('.pipeline-step').forEach(s => s.classList.remove('active', 'done'));
+  document.querySelectorAll('.prog-chip').forEach(c => c.className = 'prog-chip pending');
+}
+
+// ── HISTORY ──
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  if (history.length === 0) {
+    list.innerHTML = `<div class="empty-state"><span class="empty-icon">📋</span><div class="empty-text">No analyses yet. Upload an X-ray to get started.</div></div>`;
+    return;
+  }
+  list.innerHTML = history.map(item => `
+    <div class="history-item" style="animation-delay:${history.indexOf(item)*0.05}s">
+      <div class="history-left">
+        <div class="history-icon ${item.detected ? 'fracture' : 'normal'}">${item.detected ? '🦴' : '✅'}</div>
+        <div>
+          <div class="history-name">${escapeHtml(item.filename)}</div>
+          <div class="history-time">${item.timestamp}</div>
+        </div>
+      </div>
+      <div class="history-right">
+        <span class="history-conf">${item.confidence}% conf</span>
+        <span class="status-pill ${item.detected ? 'detected' : 'normal'}">${item.detected ? 'Fracture' : 'Normal'}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function clearHistory() {
+  history = [];
+  renderHistory();
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.appendChild(document.createTextNode(text));
+  return div.innerHTML;
+}
+
+// Load history from server on startup
+fetch(`${API}/history`).then(r => r.json()).then(h => { history = h; }).catch(() => {});
+</script>
+</body>
+</html>
